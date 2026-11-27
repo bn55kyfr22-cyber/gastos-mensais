@@ -40,7 +40,7 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card)
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;text-align:left;line-height:42px}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.wrap{max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px 40px}
+.wrap{max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(130px + env(safe-area-inset-bottom))}
 body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 .top{display:flex;align-items:center;justify-content:center;margin:4px 0 12px}
 .ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--muted)}
@@ -72,12 +72,12 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 .err{font-size:13px;color:var(--bad);margin:4px 0 0;min-height:0}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .cd{border-radius:9px;padding:6px 0 4px;font-size:14px;min-height:46px;border:1px solid transparent}
-.nav{margin:0 0 14px}
-.navin{display:flex;align-items:center;background:var(--card);border-radius:18px;padding:8px 6px;border:1px solid var(--line)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 12px calc(10px + env(safe-area-inset-bottom))}
+.navin{max-width:456px;margin:0 auto;display:flex;align-items:flex-end;background:var(--card);border-radius:22px;padding:10px 6px 8px;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.12)}
 .nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--muted)}
 .nb .pi{width:60px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
 .nb.on{color:var(--acc);font-weight:500}.nb.on .pi{background:var(--acc-bg)}
-.nb .rb{width:64px;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;background:var(--sunk);color:var(--muted)}
+.nb .rb{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-34px;background:var(--sunk);color:var(--muted);border:4px solid var(--card)}
 .nb.on .rb{background:var(--acc);color:var(--on-acc)}
 .note{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--sunk);color:var(--muted);margin-bottom:12px}
 @media (prefers-reduced-motion:no-preference){.view{animation:f .18s ease-out}@keyframes f{from{opacity:.4;transform:translateY(4px)}}}
@@ -90,15 +90,15 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 <span class="mes" id="mes">…</span>
 <button class="ib" id="next" aria-label="Mês seguinte"><span class="ms">chevron_right</span></button></div>
 </div>
-<nav class="nav"><div class="navin">
-<button class="nb" id="t-gastos" data-t="gastos"><span class="pi"><span class="ms" style="font-size:23px">receipt_long</span></span>Gastos</button>
-<button class="nb" id="t-resumo" data-t="resumo"><span class="rb"><span class="ms" style="font-size:24px">pie_chart</span></span>Resumo</button>
-<button class="nb" id="t-cal" data-t="cal"><span class="pi"><span class="ms" style="font-size:23px">calendar_month</span></span>Calendário</button>
-</div></nav>
 <div id="status"></div>
 <input type="file" id="file" accept="application/json,.json" hidden>
 <div id="view" class="view"><div class="note">A carregar os teus dados…</div></div>
 </div>
+<nav class="nav"><div class="navin">
+<button class="nb" id="t-gastos" data-t="gastos"><span class="pi"><span class="ms" style="font-size:23px">receipt_long</span></span>Gastos</button>
+<button class="nb" id="t-resumo" data-t="resumo"><span class="rb"><span class="ms" style="font-size:27px">pie_chart</span></span>Resumo</button>
+<button class="nb" id="t-cal" data-t="cal"><span class="pi"><span class="ms" style="font-size:23px">calendar_month</span></span>Calendário</button>
+</div></nav>
 <script>
 {
 const C={casa:['Casa','home','#7F77DD'],super:['Supermercado','shopping_cart','#639922'],rest:['Restaurantes','restaurant','#D85A30'],transp:['Transportes','directions_car','#378ADD'],animais:['Animais','pets','#BA7517'],filhos:['Filhos','child_care','#D4537E'],contas:['Contas','lightbulb','#0F6E56'],saude:['Saúde','favorite','#E24B4A'],lazer:['Lazer','celebration','#534AB7'],compras:['Compras','shopping_bag','#1D9E75'],subs:['Subscrições','subscriptions','#5F5E5A'],invest:['Investimentos','trending_up','#185FA5'],outros:['Outros','more_horiz','#888780']};
