@@ -142,7 +142,7 @@ function setStatus(t){$('status').innerHTML=t?`<div class="note" style="color:va
 function avisos(){const out=[];for(let k=0;k<=2;k++){const dt=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+k),ds=`${ymOf(dt.getFullYear(),dt.getMonth())}-${p2(dt.getDate())}`;
 occRaw(dt.getFullYear(),dt.getMonth()).filter(g=>g.t==='g'&&g.fixo&&g.date===ds).forEach(g=>{const key=g.n+'|'+ds;if(!(st.dis||{})[key])out.push({g,k,dt,key})})}return out}
 const PROF={tiago:{n:'Tiago',c:'#2563C9',cd:'#6FA0F0',bg:'#E6F1FB',bgd:'#1D2B44',theme:null,cats:null},
-mafalda:{n:'Mafalda',c:'#0F6E56',cd:'#0F6E56',bg:'#E1F5EE',bgd:'#E1F5EE',theme:'light',cats:['super','compras','saude','filhos','transp','contas','casa','rest','animais','outros']}};
+mafalda:{n:'Mafalda',c:'#0F6E56',cd:'#5DCAA5',bg:'#E1F5EE',bgd:'#14302A',theme:null,cats:['super','compras','saude','filhos','transp','contas','casa','rest','animais','outros']}};
 const prof=()=>st&&PROF[st.profile];
 const catsFor=()=>{const p=prof();return p&&p.cats?p.cats:Object.keys(C)};
 function applyProfile(){const p=prof(),r=document.documentElement;
