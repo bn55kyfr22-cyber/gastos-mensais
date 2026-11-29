@@ -85,6 +85,7 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 </head>
 <body>
 <div class="wrap">
+<div id="hello" style="text-align:center;font-size:13px;color:var(--muted);margin-top:4px;min-height:18px"></div>
 <div class="top">
 <div style="display:flex;align-items:center"><button class="ib" id="prev" aria-label="Mês anterior"><span class="ms">chevron_left</span></button>
 <span class="mes" id="mes">…</span>
@@ -136,14 +137,27 @@ function loadLocal(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Arr
 function validState(d){return d&&typeof d==='object'&&Array.isArray(d.E)&&Array.isArray(d.rules)}
 function welcome(){return `<div class="card" style="text-align:center;padding:28px 18px"><span class="ms" style="font-size:42px;color:var(--acc)">account_balance_wallet</span><div class="h" style="font-size:18px;margin-top:10px">Bem-vindo aos teus gastos</div><div class="lbl" style="margin-bottom:16px">Importa o ficheiro de cópia de segurança para carregar os teus meses, ou começa do zero.</div><button class="btn p" data-a="imp"><span class="ms">upload_file</span>Importar cópia de segurança</button><button class="btn g" data-a="fresh">Começar do zero</button></div>`}
 function backupHTML(){const lb=st.lastBackup?new Date(st.lastBackup).toLocaleDateString('pt-PT'):null;
-return `<div class="card"><div class="h"><span class="ms">shield</span> Cópia de segurança</div><div class="lbl" style="margin-bottom:10px">Os dados ficam só neste telemóvel. ${lb?`Última cópia: ${lb}.`:'Ainda não fizeste nenhuma cópia.'} Faz uma por mês e guarda-a no Drive ou no iCloud.</div><div class="g2"><button class="btn g" style="margin:0" data-a="exp"><span class="ms">download</span>Exportar</button><button class="btn g" style="margin:0" data-a="imp"><span class="ms">upload_file</span>Importar</button></div></div>`}
+return `<div class="card"><div class="h"><span class="ms">shield</span> Cópia de segurança</div><div class="lbl" style="margin-bottom:10px">Os dados ficam só neste telemóvel. ${lb?`Última cópia: ${lb}.`:'Ainda não fizeste nenhuma cópia.'} Faz uma por mês e guarda-a no Drive ou no iCloud.</div><div class="g2"><button class="btn g" style="margin:0" data-a="exp"><span class="ms">download</span>Exportar</button><button class="btn g" style="margin:0" data-a="imp"><span class="ms">upload_file</span>Importar</button></div></div><div class="card" style="display:flex;align-items:center;justify-content:space-between"><span class="lbl">Perfil: <b style="font-weight:500;color:var(--ink)">${prof()?prof().n:''}</b></span><button class="btn g" style="width:auto;height:38px;padding:0 14px;margin:0" data-a="chProf">Mudar</button></div>`}
 function setStatus(t){$('status').innerHTML=t?`<div class="note" style="color:var(--bad)">${esc(t)}</div>`:''}
 function avisos(){const out=[];for(let k=0;k<=2;k++){const dt=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+k),ds=`${ymOf(dt.getFullYear(),dt.getMonth())}-${p2(dt.getDate())}`;
 occRaw(dt.getFullYear(),dt.getMonth()).filter(g=>g.t==='g'&&g.fixo&&g.date===ds).forEach(g=>{const key=g.n+'|'+ds;if(!(st.dis||{})[key])out.push({g,k,dt,key})})}return out}
-function R(){$('mes').textContent=MESES[U.m]+' '+U.y;
+const PROF={tiago:{n:'Tiago',c:'#2563C9',cd:'#6FA0F0',bg:'#E6F1FB',bgd:'#1D2B44',theme:null,cats:null},
+mafalda:{n:'Mafalda',c:'#0F6E56',cd:'#0F6E56',bg:'#E1F5EE',bgd:'#E1F5EE',theme:'light',cats:['super','compras','saude','filhos','transp','contas','casa','rest','animais','outros']}};
+const prof=()=>st&&PROF[st.profile];
+const catsFor=()=>{const p=prof();return p&&p.cats?p.cats:Object.keys(C)};
+function applyProfile(){const p=prof(),r=document.documentElement;
+if(p&&p.theme)r.dataset.theme=p.theme;else delete r.dataset.theme;
+const dark=!(p&&p.theme)&&matchMedia('(prefers-color-scheme: dark)').matches;
+if(p){r.style.setProperty('--acc',dark?p.cd:p.c);r.style.setProperty('--acc-bg',dark?p.bgd:p.bg)}else{r.style.removeProperty('--acc');r.style.removeProperty('--acc-bg')}
+document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.setAttribute('content',p&&p.theme==='light'?'#F2F1EC':m.media.includes('dark')?'#121212':'#F2F1EC'));
+$('hello').textContent=p?'Olá, '+p.n:'';
+if(p&&p.cats&&!p.cats.includes(U.cat))U.cat=p.cats[0]}
+function picker(){return `<div class="card" style="text-align:center;padding:24px 16px"><div class="h" style="font-size:18px">Quem está a usar?</div><div class="lbl" style="margin-bottom:16px">Escolhe uma vez. Podes mudar depois no fim do Resumo.</div><div class="g2">${Object.entries(PROF).map(([k,p])=>`<button data-a="setProf" data-v="${k}" style="border:1.5px solid ${p.c};border-radius:14px;padding:18px 8px;background:var(--card)"><div style="width:48px;height:48px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:${p.bg};color:${p.c};font-weight:500;font-size:20px">${p.n[0]}</div><div style="font-weight:500">${p.n}</div></button>`).join('')}</div></div>`}
+function R(){applyProfile();$('mes').textContent=MESES[U.m]+' '+U.y;
 ['gastos','resumo','cal'].forEach(t=>{const b=$('t-'+t);b.classList.toggle('on',U.tab===t);b.setAttribute('aria-current',U.tab===t?'page':'false')});
 const v=$('view');
 if(!st){v.innerHTML=welcome();return}
+if(!st.profile){v.innerHTML=picker();return}
 v.innerHTML={resumo,gastos,cal}[U.tab]()+(U.tab==='resumo'?backupHTML():'');v.style.animation='none';void v.offsetWidth;v.style.animation=''}
 function cfgHTML(){const rr=(st.rules||[]).filter(r=>r.t==='r');
 return `<div class="card"><div class="h"><span class="ms">account_balance_wallet</span> Rendimentos fixos</div>
@@ -168,7 +182,7 @@ return `${isCur()?avisoHTML():''}<div class="card" style="padding:18px 16px"><di
 <div class="lbl" style="display:flex;justify-content:space-between;margin-top:16px"><span>Já saiu</span><span>${Math.round(p)}% do que recebes</span></div>
 <div class="bar"><div style="width:${pf}%;background:${CF}"></div><div style="width:${pv}%;background:${CV}"></div><div style="width:${pi}%;background:#185FA5"></div></div>
 <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--muted)"><span><span class="dot" style="background:${CF}"></span>Fixos ${eur(F)}</span><span><span class="dot" style="background:${CV}"></span>Variáveis ${eur(real-F)}</span></div>${I?`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px"><span><span class="ms" style="font-size:18px;color:#185FA5">trending_up</span> Investido este mês</span><b style="font-weight:500;color:#185FA5">${eur(I)}</b></div>`:''}</div>
-${bolt>50?`<div class="card" style="border-color:var(--warn-line);display:flex;gap:10px;align-items:center"><span class="ms" style="color:var(--warn)">local_taxi</span><div style="font-size:15px">Bolt e Uber este mês: <b style="font-weight:500">${eur(bolt)}</b> em viagens e comida.</div></div>`:''}
+${st.profile==='mafalda'?mafCards(A):''}${st.profile!=='mafalda'&&bolt>50?`<div class="card" style="border-color:var(--warn-line);display:flex;gap:10px;align-items:center"><span class="ms" style="color:var(--warn)">local_taxi</span><div style="font-size:15px">Bolt e Uber este mês: <b style="font-weight:500">${eur(bolt)}</b> em viagens e comida.</div></div>`:''}
 ${cats.length?`<div class="card"><div class="h">Para onde vai o dinheiro</div><div class="lbl" style="font-size:12px;margin:-4px 0 4px">Toca num setor para ver os gastos.</div>${cats.map(([c,v])=>`<button data-a="catSel" data-v="${c}" style="display:flex;align-items:center;gap:10px;padding:8px 0;width:100%;text-align:left">${ic(c,1)}<div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:15px"><span>${cat(c)[0]}</span><span class="amt">${eur(v)}</span></div><div style="height:6px;background:var(--sunk);border-radius:3px;margin-top:4px"><div style="height:6px;border-radius:3px;width:${v/G*100}%;background:${cat(c)[2]}"></div></div></div><span style="font-size:12px;color:var(--muted);width:34px;text-align:right">${Math.round(v/G*100)}%</span><span class="ms" style="font-size:18px;color:var(--faint)">${U.catSel===c?'expand_less':'expand_more'}</span></button>${U.catSel===c?catDetail(c,A):''}`).join('')}</div>`:''}
 <div class="card"><div class="h" style="margin-bottom:12px">Últimos 4 meses</div>
 <div style="display:flex;align-items:flex-end;gap:10px;height:124px">${hist.map(h=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><span style="font-size:11px;white-space:nowrap;color:var(--${h.real>h.Rd&&h.Rd>0?'bad':'muted'})">${Math.round(h.real)}€</span><div style="width:100%;max-width:40px;height:${Math.max(2,Math.max(h.real,0)/mx*92)}px;border-radius:6px 6px 0 0;background:${h.real>h.Rd&&h.Rd>0?'var(--bad)':h.cur?'var(--acc)':'var(--line2)'}"></div></div>`).join('')}</div>
@@ -184,6 +198,12 @@ return `<div style="background:var(--sunk);border-radius:12px;padding:10px 12px;
 ${top.length>1?`<div class="lbl" style="font-size:12px;margin-bottom:4px">Onde mais gastas: ${top.map(t=>`${esc(t.n)} ${eur(t.v)}${t.q>1?` (${t.q}×)`:''}`).join(' · ')}</div>`:''}
 ${L.map(g=>`<button class="row" data-a="editFrom" data-id="${esc(g.id)}" style="padding:8px 0"><div class="t" style="font-size:14px">${esc(g.n)}${g.fixo?'<span class="tag"><span class="ms" style="font-size:12px">repeat</span>Fixo</span>':''}<div class="lbl" style="font-size:12px">${dlabel(g)}</div></div><span class="amt" style="font-size:14px">${vtx(g)}</span></button>`).join('')}
 </div>`}
+function mafCards(A){const g=A.filter(x=>x.t==='g'),s=(arr,re)=>sum(arr.filter(x=>re.test(x.n)));
+const car=s(g.filter(x=>x.c==='transp'),/leaseplan|bolt|combust|moeve|gasolina/i),aj=s(A.filter(x=>x.t==='a'),/leaseplan/i),ab=s(A.filter(x=>x.t==='r'),/abono/i),be=s(g,/massag|drenag/i);
+const card=(ic,col,bg,t,sub,val)=>`<div class="card" style="display:flex;align-items:center;gap:12px"><div class="ic" style="background:${bg};color:${col}"><span class="ms">${ic}</span></div><div style="flex:1"><div style="font-size:15px">${t}</div><div class="lbl" style="font-size:12px">${sub}</div></div><b class="amt" style="font-weight:500;color:${col}">${val}</b></div>`;
+return (car||aj?card('directions_car','#378ADD','#378ADD26','Custo real do carro',`LeasePlan, Bolt e combustível ${eur(car)} − ajuda ${eur(aj)}`,eur(car-aj)):'')
++(ab?card('child_care','var(--ok)','var(--ok-bg)','Abono de família','Recebido este mês','+'+eur(ab)):'')
++(be?card('spa','#E24B4A','#E24B4A26','Bem-estar','Massagens e drenagens',eur(be)):'')}
 function findItem(id){if(String(id)[0]==='r'){const r=st.rules.find(x=>'r'+x.id===id);return r&&{...r,rule:1,v:r.var?((r.ov&&r.ov[ym()]!=null)?r.ov[ym()]:est(r)):r.v}}return st.E.find(x=>String(x.id)===String(id))}
 function gastos(){
 const L=all().sort((a,b)=>b.date.localeCompare(a.date)||(a.t==='g'?1:-1));let last='',list='';
@@ -200,7 +220,7 @@ const dupc=dn&&dO?`<div class="card" style="border:1.5px solid var(--bad);displa
 return `${dupc}${hint}<div class="card" id="form">${ed?`<div class="h" style="display:flex;justify-content:space-between;align-items:center"><span>Editar ${ed.rule?'fixo mensal':'movimento'}</span><button class="ib" style="width:32px;height:32px" data-a="cancel" aria-label="Cancelar"><span class="ms">close</span></button></div>`:''}
 <div class="seg">${[['g','Gasto'],['a','Acerto']].map(x=>`<button class="${tipo===x[0]?'on':''}" data-a="tipo" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
 <div style="display:flex;align-items:center;gap:8px"><span style="font-size:22px">€</span><input id="va" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${ed?String(ed.v).replace('.',','):''}" style="font-size:22px;height:50px"></div><p id="ea" class="err"></p>
-${tipo==='g'?`<div style="margin:12px 0 4px">${Object.keys(C).map(c=>`<button class="pill ${ccat===c?'on':''}" data-a="cat" data-v="${c}"><span class="ms" style="font-size:18px;color:${C[c][2]}">${C[c][1]}</span>${C[c][0]}</button>`).join('')}</div>`:`<p class="lbl" style="margin:10px 0">${tipo==='a'?'Dinheiro que te devolveram (amigos, família…). Desconta nos gastos.':'Dinheiro que entra: ordenado, extras…'}</p>`}
+${tipo==='g'?`<div style="margin:12px 0 4px">${catsFor().map(c=>`<button class="pill ${ccat===c?'on':''}" data-a="cat" data-v="${c}"><span class="ms" style="font-size:18px;color:${C[c][2]}">${C[c][1]}</span>${C[c][0]}</button>`).join('')}</div>`:`<p class="lbl" style="margin:10px 0">${tipo==='a'?'Dinheiro que te devolveram (amigos, família…). Desconta nos gastos.':'Dinheiro que entra: ordenado, extras…'}</p>`}
 <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:8px 0 10px"><input id="vn" placeholder="${tipo==='g'?'Café, Lidl…':tipo==='a'?'Nome (motivo)':'Ordenado'}" value="${ed?esc(ed.n):''}"><input id="vd" type="date" value="${dd}"></div>
 ${tipo!=='a'&&!ed?`<label style="display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:12px;min-height:44px"><input type="checkbox" id="vf" ${U.fixo?'checked':''} style="width:20px;height:20px"><span class="ms" style="font-size:18px">repeat</span> Fixo: repete todos os meses neste dia</label>`:''}
 ${ed&&ed.rule?`<p class="lbl" style="margin:0 0 10px">${ed.var?'O valor muda todos os meses. Escreve o valor real deste mês; nos meses seguintes aparece uma estimativa pela média dos últimos 3.':'Muda o valor de agora em diante, em todos os meses.'}</p>`:''}
@@ -247,6 +267,8 @@ sel(b){U.sel=+b.dataset.v;R()},
 catSel(b){U.catSel=U.catSel===b.dataset.v?null:b.dataset.v;R()},
 editFrom(b){U.tab='gastos';U.edit=b.dataset.id;R();const f=$('form');if(f)f.scrollIntoView({block:'start'})},
 dis(b){st.dis=st.dis||{};st.dis[b.dataset.k]=1;save();R()},
+setProf(b){st.profile=b.dataset.v;save();U.tab='resumo';R();window.scrollTo(0,0)},
+chProf(){st.profile=null;save();R();window.scrollTo(0,0)},
 fresh(){st={E:[],rules:[],dis:{},nid:5000};save();R()},
 imp(){$('file').click()},
 async exp(){st.lastBackup=new Date().toISOString();save();const name=`gastos-${new Date().toISOString().slice(0,10)}.json`,blob=new Blob([JSON.stringify(st)],{type:'application/json'});
