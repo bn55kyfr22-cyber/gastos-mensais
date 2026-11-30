@@ -80,6 +80,29 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 .nb .rb{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-34px;background:var(--sunk);color:var(--muted);border:4px solid var(--card)}
 .nb.on .rb{background:var(--acc);color:var(--on-acc)}
 .note{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--sunk);color:var(--muted);margin-bottom:12px}
+.chero{background:linear-gradient(135deg,#2563C9 0%,#6B3FC9 100%);color:#fff;border:0;border-radius:18px;padding:18px 18px 14px;box-shadow:0 10px 30px -12px #4a3fc988}
+.chero .lbl{color:rgba(255,255,255,.78)}.cbig{font-size:clamp(32px,10vw,40px);font-weight:500;line-height:1.2;margin-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip-d{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.18);margin-top:6px}
+.hs{display:flex;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2)}.hs>div{flex:1}.hv{font-size:16px;font-weight:500;white-space:nowrap}
+.donut{display:flex;align-items:center;gap:16px;margin-top:8px}.donut svg{width:132px;height:132px;flex:none}
+.dn1{font:500 22px Inter,sans-serif;fill:var(--ink)}.dn2{font:12px Inter,sans-serif;fill:var(--muted)}
+.leg{flex:1;font-size:13px}.leg>div{display:flex;align-items:center;gap:6px;padding:3px 0}.leg b{margin-left:auto;font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.tile{border-radius:12px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:88px;border:1.5px solid transparent}
+.tile.on{border-color:currentColor;grid-column:1/-1;position:relative}.tile .tx{position:absolute;top:10px;right:10px;color:var(--muted)}
+.tile .ms{font-size:22px}.tile .tn{font-size:13px;color:var(--ink)}.tile .tv{font-size:16px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.subl{background:var(--sunk);border-radius:10px;padding:2px 12px}.subl .row{padding:7px 0;font-size:14px}.subl.tp{grid-column:1/-1;margin:-2px 0 4px}
+.evo{display:flex;align-items:flex-end;justify-content:center;gap:12px;height:130px;margin-top:10px}
+.evo>div{flex:1;max-width:72px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:11px;color:var(--muted)}
+.evo i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--line2)}.evo .cur i{background:linear-gradient(#6B3FC9,#2563C9)}.evo .cur{color:var(--ink);font-weight:500}
+.ccal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:10px}
+.ccd{border-radius:9px;padding:6px 0 4px;font-size:13px;min-height:44px;display:flex;flex-direction:column;align-items:center;color:var(--muted)}
+.ccd.has{background:var(--acc-bg);color:var(--acc);font-weight:500}.ccd small{font-size:10px}
+.cbar{height:6px;background:var(--sunk);border-radius:3px;overflow:hidden;margin-top:6px}.cbar i{display:block;height:100%;border-radius:3px;background:var(--acc)}
+.ti{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ti:last-child{border-bottom:none}
+.chev{color:var(--faint);transition:transform .2s}.row[aria-expanded=true] .chev{transform:rotate(180deg)}
+.seg button{display:flex;align-items:center;justify-content:center;gap:4px}
+.top{position:relative}
 @media (prefers-reduced-motion:no-preference){.view{animation:f .18s ease-out}@keyframes f{from{opacity:.4;transform:translateY(4px)}}}
 </style>
 </head>
@@ -90,6 +113,7 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 <div style="display:flex;align-items:center"><button class="ib" id="prev" aria-label="Mês anterior"><span class="ms">chevron_left</span></button>
 <span class="mes" id="mes">…</span>
 <button class="ib" id="next" aria-label="Mês seguinte"><span class="ms">chevron_right</span></button></div>
+<button class="ib" data-a="cOpen" style="position:absolute;right:2px;color:#639922;background:#63992222;border:1.5px solid #639922;box-shadow:0 0 0 4px #63992214" aria-label="Compras de supermercado"><span class="ms" style="font-size:22px">shopping_cart</span></button>
 </div>
 <div id="status"></div>
 <input type="file" id="file" accept="application/json,.json" hidden>
@@ -158,7 +182,72 @@ function R(){applyProfile();$('mes').textContent=MESES[U.m]+' '+U.y;
 const v=$('view');
 if(!st){v.innerHTML=welcome();return}
 if(!st.profile){v.innerHTML=picker();return}
-v.innerHTML={resumo,gastos,cal}[U.tab]()+(U.tab==='resumo'?backupHTML():'');v.style.animation='none';void v.offsetWidth;v.style.animation=''}
+v.innerHTML={resumo,gastos,cal,compras}[U.tab]()+(U.tab==='resumo'?backupHTML():'');v.style.animation='none';void v.offsetWidth;v.style.animation=''}
+/* ===== Compras de supermercado (talões) ===== */
+const CC={"Bebé":["child_care","#D4537E"],"Brinquedos":["toys","#534AB7"],"Doces e snacks":["cookie","#D85A30"],"Carne e peixe":["set_meal","#B42828"],"Laticínios":["egg","#378ADD"],"Fruta e legumes":["nutrition","#639922"],"Pão e cereais":["bakery_dining","#BA7517"],"Mercearia":["kitchen","#7F77DD"],"Bebidas":["local_cafe","#0F6E56"],"Limpeza":["cleaning_services","#1D9E75"],"Higiene":["soap","#5B8DEF"],"Saúde":["favorite","#E24B4A"],"Animais":["pets","#8A5A00"],"Sem detalhe":["help","#888780"],"Outros":["more_horiz","#5F5E5A"]};
+const CSTORE={"Pingo Doce":"#639922","Continente":"#E24B4A","Auchan":"#D85A30","Wells":"#378ADD","Lidl":"#185FA5"};
+const cP=()=>(st&&st.compras&&Array.isArray(st.compras.purchases))?st.compras.purchases:[];
+const cnum=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+const cSum=p=>(p.items||[]).reduce((a,i)=>a+cnum(i.price),0);
+const cIn=m=>cP().filter(p=>String(p.date).startsWith(m));
+const cMes=m=>MESES[+m.slice(5)-1].toLowerCase();
+const cPct=(v,t)=>t?Math.round(v/t*100)+'%':'';
+const cShift=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return `${y}-${p2(m)}`};
+const cIc=(n,col,s)=>`<div class="ic${s?' s':''}" style="background:${col}26;color:${col}"><span class="ms">${n}</span></div>`;
+const cCatIc=(c,s)=>{const k=CC[c]||CC.Outros;return cIc(k[0],k[1],s)};
+const cStoreIc=(x,s)=>cIc('storefront',CSTORE[x]||'#5F5E5A',s);
+function compras(){
+ const top=`<div style="display:flex;align-items:center;gap:6px;margin:-4px 0 10px"><button class="ib" data-a="cBack" aria-label="Voltar ao resumo"><span class="ms">arrow_back</span></button><div class="h" style="margin:0;display:flex;align-items:center;gap:6px"><span class="ms" style="color:#639922">shopping_cart</span>Compras de supermercado</div></div>
+ <div class="seg">${[['resumo','Resumo','pie_chart'],['taloes','Talões','receipt_long']].map(x=>`<button class="${(U.ctab||'resumo')===x[0]?'on':''}" data-a="cTab" data-v="${x[0]}"><span class="ms" style="font-size:17px">${x[2]}</span> ${x[1]}</button>`).join('')}</div>`;
+ if(!cP().length)return top+`<div class="card" style="text-align:center;padding:26px 16px"><span class="ms" style="font-size:38px;color:#639922">receipt_long</span><div class="h" style="margin-top:8px">Ainda não há compras</div><div class="lbl" style="margin-bottom:14px">Importa o ficheiro compras.json que recebes no chat.</div><button class="btn p" data-a="imp"><span class="ms">upload_file</span>Importar compras</button></div>`;
+ const upd=st.compras.updated?new Date(st.compras.updated).toLocaleDateString('pt-PT'):null;
+ return top+((U.ctab||'resumo')==='taloes'?cTaloes():cResumo())+`<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span class="lbl">${upd?`Dados de ${upd}. `:''}Novos talões: manda os prints no chat e importa o ficheiro novo.</span><button class="btn g" style="width:auto;height:38px;padding:0 14px;margin:0;flex:none" data-a="imp"><span class="ms">upload_file</span>Importar</button></div>`;
+}
+function cResumo(){
+ const month=ym(),ps=cIn(month);
+ if(!ps.length)return `<div class="note">Sem compras em ${cMes(month)}. Usa as setas para mudar de mês.</div>`;
+ const tot=ps.reduce((a,p)=>a+cSum(p),0),pm=cShift(month,-1),ptot=cIn(pm).reduce((a,p)=>a+cSum(p),0),d=tot-ptot;
+ const byCat={},byStore={},byProd={},byCatP={};
+ ps.forEach(p=>{byStore[p.store||'Sem loja']=(byStore[p.store||'Sem loja']||0)+cSum(p);
+  (p.items||[]).forEach(i=>{const v=cnum(i.price),k=String(i.name).toLowerCase(),n=i.unit==='KG'?1:(cnum(i.qty)||1);byCat[i.cat]=(byCat[i.cat]||0)+v;
+   const pc=(byCatP[i.cat]=byCatP[i.cat]||{});pc[k]=pc[k]||{name:i.name,v:0,n:0};pc[k].v+=v;pc[k].n+=n;
+   byProd[k]=byProd[k]||{name:i.name,cat:i.cat,v:0,n:0};byProd[k].v+=v;byProd[k].n+=n})});
+ const cats=Object.entries(byCat).sort((a,b)=>(a[0]==='Sem detalhe')-(b[0]==='Sem detalhe')||b[1]-a[1]);
+ const hero=`<div class="card chero"><div class="lbl">Gasto em ${cMes(month)}</div><div class="cbig">${eur(tot)}</div>
+  ${ptot?`<span class="chip-d"><span class="ms" style="font-size:15px">${d>0?'trending_up':'trending_down'}</span>${d>0?'+':'−'}${eur(Math.abs(d))} vs ${cMes(pm)}</span>`:''}
+  <div class="lbl" style="font-size:12px;margin-top:6px">Inclui compras com cartão refeição</div>
+  <div class="hs"><div><div class="lbl">Compras</div><div class="hv">${ps.length}</div></div><div><div class="lbl">Compra média</div><div class="hv">${eur(tot/ps.length)}</div></div><div><div class="lbl">Lojas</div><div class="hv">${Object.keys(byStore).length}</div></div></div></div>`;
+ const RR=52,Cc=2*Math.PI*RR;let acc=0;
+ const arcs=cats.map(([c,v])=>{const len=v/tot*Cc,col=(CC[c]||CC.Outros)[1],s=`<circle r="${RR}" cx="66" cy="66" fill="none" stroke="${col}" stroke-width="18" stroke-dasharray="${Math.max(len-1.5,.5).toFixed(2)} ${Cc.toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}"/>`;acc+=len;return s}).join('');
+ const donut=`<div class="donut"><svg viewBox="0 0 132 132" role="img" aria-label="Divisão por categoria"><g transform="rotate(-90 66 66)">${arcs}</g><text x="66" y="62" text-anchor="middle" class="dn1">${cPct(cats[0][1],tot)}</text><text x="66" y="80" text-anchor="middle" class="dn2">${esc(cats[0][0].split(' ')[0])}</text></svg>
+  <div class="leg">${cats.slice(0,5).map(([c,v])=>`<div><span class="dot" style="background:${(CC[c]||CC.Outros)[1]};margin:0"></span>${esc(c)}<b>${cPct(v,tot)}</b></div>`).join('')}${cats.length>5?`<div class="lbl">+${cats.length-5} categorias</div>`:''}</div></div>`;
+ const tiles=`<div class="tiles">${cats.map(([c,v])=>{const k=CC[c]||CC.Outros,op=U.ccat===c;return `<button class="tile${op?' on':''}" data-a="cCat" data-v="${esc(c)}" style="background:${k[1]}22;color:${k[1]}" aria-expanded="${op}"><span class="ms">${k[0]}</span><span class="tn">${esc(c)}${op?' · '+cPct(v,tot):''}</span><span class="tv">${eur(v)}</span>${op?'<span class="ms tx">close</span>':''}</button>${op?`<div class="subl tp">${Object.values(byCatP[c]).sort((a,b)=>b.v-a.v).map(x=>`<div class="row"><div class="t">${esc(x.name)}${x.n>1?` <span class="lbl">×${x.n}</span>`:''}</div><div class="amt">${eur(x.v)}</div></div>`).join('')}</div>`:''}`}).join('')}</div>`;
+ const fm=cP().map(p=>String(p.date).slice(0,7)).sort()[0]||month,lm=[cP().map(p=>String(p.date).slice(0,7)).sort().pop()||month,month].sort().pop();
+ let ms=[];for(let m=fm<month?fm:month;m<=lm&&ms.length<60;m=cShift(m,1))ms.push(m);ms=ms.slice(-12);
+ const mv=ms.map(m=>cIn(m).reduce((a,p)=>a+cSum(p),0)),mx=Math.max(...mv,1);
+ const evo=`<div class="evo">${ms.map((m,i)=>`<div class="${m===month?'cur':''}"><span>${mv[i]?Math.round(mv[i])+'€':''}</span><i style="height:${mv[i]?Math.max(mv[i]/mx*80,4):2}%"></i>${cMes(m).slice(0,3)}</div>`).join('')}</div>`;
+ const freq={};cP().forEach(p=>{const seen=new Set();(p.items||[]).forEach(i=>{if(i.cat==='Sem detalhe'||i.cat==='Outros')return;const k=String(i.name).toLowerCase(),f=freq[k]||(freq[k]={name:i.name,cat:i.cat,x:0,v:0});f.v+=cnum(i.price);if(!seen.has(k)){f.x++;seen.add(k)}})});
+ const most=Object.values(freq).sort((a,b)=>b.x-a.x||b.v-a.v).slice(0,4);
+ const[yy,mm]=month.split('-').map(Number),first=(new Date(yy,mm-1,1).getDay()+6)%7,nd=new Date(yy,mm,0).getDate(),byDay={};
+ ps.forEach(p=>{const dd=+String(p.date).slice(8);byDay[dd]=(byDay[dd]||0)+cSum(p)});
+ const days=Object.keys(byDay).map(Number).sort((a,b)=>a-b),gap=days.length>1?Math.round((days[days.length-1]-days[0])/(days.length-1)):null;
+ const calh=`<div class="ccal">${['S','T','Q','Q','S','S','D'].map(x=>`<div class="lbl" style="font-size:12px">${x}</div>`).join('')}${'<div></div>'.repeat(first)}${Array.from({length:nd},(_,i)=>{const dd=i+1,v=byDay[dd];return `<div class="ccd${v?' has':''}">${dd}${v?`<small>${Math.round(v)}€</small>`:''}</div>`}).join('')}</div>`;
+ const topP=Object.values(byProd).filter(x=>x.cat!=='Sem detalhe').sort((a,b)=>b.v-a.v).slice(0,5);
+ const rows=(obj,icf)=>Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row">${icf(k)}<div class="t">${esc(k)}<div class="cbar"><i style="width:${(v/tot*100).toFixed(1)}%"></i></div></div><div class="amt" style="text-align:right">${eur(v)}<div class="lbl" style="font-size:12px">${cPct(v,tot)}</div></div></div>`).join('');
+ return hero+`<div class="card"><div class="h">Por categoria</div>${donut}${tiles}<div class="lbl" style="font-size:12px;margin-top:8px">Toca numa categoria para ver os produtos</div></div>
+ <div class="card"><div class="h">Evolução mensal</div>${evo}</div>
+ <div class="card"><div class="h">Calendário</div><div class="lbl">${days.length} ${days.length===1?'dia':'dias'} com compras${gap?` · vais às compras de ~${gap} em ${gap} dias`:''}</div>${calh}</div>
+ <div class="card"><div class="h" style="margin-bottom:0">Mais comprado</div><div class="lbl" style="font-size:12px">Produtos que levas mais vezes, em todos os talões</div>${most.map(x=>`<div class="row">${cCatIc(x.cat,1)}<div class="t">${esc(x.name)}<div class="lbl" style="font-size:12px">${x.x} ${x.x===1?'vez':'vezes'}</div></div><span class="amt">${eur(x.v)}</span></div>`).join('')}</div>
+ <div class="card"><div class="h" style="margin-bottom:0">Por supermercado</div>${rows(byStore,k=>cStoreIc(k,1))}</div>
+ <div class="card"><div class="h" style="margin-bottom:0">Onde gastas mais</div>${topP.map(x=>`<div class="row">${cCatIc(x.cat,1)}<div class="t">${esc(x.name)}${x.n>1?` <span class="lbl">×${x.n}</span>`:''}</div><span class="amt">${eur(x.v)}</span></div>`).join('')}</div>`;
+}
+function cTaloes(){
+ const month=ym(),L=cIn(month).slice().sort((a,b)=>String(b.date).localeCompare(a.date));
+ if(!L.length)return `<div class="note">Sem talões em ${cMes(month)}.</div>`;
+ return `<div class="lbl" style="margin:0 4px 8px">${L.length} talões · toca para ver os artigos</div>`+L.map(p=>{const s=cSum(p),op=U.ctal===p.id,n=(p.items||[]).length;
+ return `<div class="card" style="padding:4px 16px"><button class="row" data-a="cTal" data-v="${esc(p.id)}" aria-expanded="${op}" style="border:0">${cStoreIc(p.store)}<div class="t">${esc(p.store||'Sem loja')}<div class="lbl" style="font-size:12px">${+String(p.date).slice(8)} de ${cMes(String(p.date).slice(0,7))} · ${n} ${n===1?'artigo':'artigos'}</div></div><span class="amt">${eur(s)}</span><span class="ms chev">expand_more</span></button>
+ ${op?`<div style="padding-bottom:10px;border-top:1px solid var(--line)">${p.note?`<div class="note" style="margin:8px 0">${esc(p.note)}</div>`:''}${(p.items||[]).map(i=>`<div class="ti">${cCatIc(i.cat,1)}<div style="font-size:14px">${esc(i.name)}${cnum(i.qty)!==1?` <span class="lbl">${String(cnum(i.qty)).replace('.',',')}${i.unit==='KG'?' kg':'×'}</span>`:''}<div class="lbl" style="font-size:12px">${esc(i.cat)}</div></div><span class="amt" style="font-size:14px">${eur(cnum(i.price))}</span></div>`).join('')}</div>`:''}</div>`}).join('');
+}
 function cfgHTML(){const rr=(st.rules||[]).filter(r=>r.t==='r');
 return `<div class="card"><div class="h"><span class="ms">account_balance_wallet</span> Rendimentos fixos</div>
 <div class="lbl" style="margin-bottom:4px">Vencimento mensal</div><div style="display:flex;gap:8px"><input id="sal" type="number" inputmode="decimal" step="0.01" value="${+st.sal||0}"><button class="btn g" style="width:auto;padding:0 16px;margin:0" data-a="setSal">Guardar</button></div><p id="es" class="err"></p>
@@ -193,7 +282,7 @@ function catDetail(c,A){const L=A.filter(g=>g.t==='g'&&g.c===c).sort((a,b)=>b.da
 const hist=[];for(let i=3;i>=0;i--){let y=U.y,m=U.m-i;if(m<0){m+=12;y--}hist.push({l:MESES[m].slice(0,3),v:sum(occ(y,m).filter(g=>g.t==='g'&&g.c===c)),cur:i===0})}
 const by={};L.forEach(g=>{const k=g.n.replace(/\s*\(.*?\)\s*/g,'').trim()||g.n;by[k]=by[k]||{n:k,v:0,q:0};by[k].v+=g.v;by[k].q++});
 const top=Object.values(by).sort((a,b)=>b.v-a.v).slice(0,3);
-return `<div style="background:var(--sunk);border-radius:12px;padding:10px 12px;margin:2px 0 10px">
+return `<div style="background:var(--sunk);border-radius:12px;padding:10px 12px;margin:2px 0 10px">${c==='super'?`<button class="btn g" data-a="cOpen" style="margin:0 0 10px;height:40px;font-size:14px;background:var(--card)"><span class="ms" style="color:#639922">shopping_cart</span>Ver produtos e talões</button>`:''}
 <div style="display:flex;gap:6px;margin-bottom:8px">${hist.map(h=>`<div style="flex:1;text-align:center;padding:6px 0;border-radius:8px;${h.cur?'background:var(--card)':''}"><div style="font-size:11px;color:var(--muted)">${h.l}</div><div style="font-size:13px;font-weight:500;white-space:nowrap">${Math.round(h.v)}€</div></div>`).join('')}</div>
 ${top.length>1?`<div class="lbl" style="font-size:12px;margin-bottom:4px">Onde mais gastas: ${top.map(t=>`${esc(t.n)} ${eur(t.v)}${t.q>1?` (${t.q}×)`:''}`).join(' · ')}</div>`:''}
 ${L.map(g=>`<button class="row" data-a="editFrom" data-id="${esc(g.id)}" data-d="${g.date.slice(0,7)}" style="padding:8px 0"><div class="t" style="font-size:14px">${esc(g.n)}${g.fixo?'<span class="tag"><span class="ms" style="font-size:12px">repeat</span>Fixo</span>':''}<div class="lbl" style="font-size:12px">${dlabel(g)}</div></div><span class="amt" style="font-size:14px">${vtx(g)}</span></button>`).join('')}
@@ -276,6 +365,7 @@ async exp(){st.lastBackup=new Date().toISOString();save();const name=`gastos-${n
 try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Cópia dos gastos'});R();return}}catch(e){if(e&&e.name==='AbortError'){R();return}}
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);R()},
 setSal(){const v=parseFloat($('sal').value);if(!(v>0)){$('es').textContent='Indica um vencimento válido.';return}st.sal=v;const r=st.rules.find(x=>x.t==='r'&&/ordenado/i.test(x.n));if(r)r.v=v;U.cfg=false;save();R()}};
+Object.assign(A,{cOpen(){U.tab='compras';U.ccat=null;U.ctal=null;R();window.scrollTo(0,0)},cBack(){U.tab='resumo';R();window.scrollTo(0,0)},cTab(b){U.ctab=b.dataset.v;U.ccat=null;U.ctal=null;R()},cCat(b){U.ccat=U.ccat===b.dataset.v?null:b.dataset.v;R()},cTal(b){U.ctal=U.ctal===b.dataset.v?null:b.dataset.v;R()}});
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\(.*?\)/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function usual(name){const k=norm(name);if(k.length<3)return null;const cnt={};
 st.E.forEach(e=>{if(e.t!=='g')return;const n=norm(e.n);if(n&&(n===k||(k.length>=4&&n.length>=4&&(n.startsWith(k)||k.startsWith(n)))))cnt[e.c]=(cnt[e.c]||0)+1});
@@ -288,7 +378,9 @@ document.addEventListener('input',e=>{if(e.target.id==='va')$('ea').textContent=
 $('prev').onclick=()=>A.mv(-1);$('next').onclick=()=>A.mv(1);
 document.querySelectorAll('.nb').forEach(b=>b.onclick=()=>{U.tab=b.dataset.t;U.edit=null;R();window.scrollTo(0,0)});
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-try{const d=JSON.parse(await f.text());if(!validState(d))throw 0;d.dis=d.dis||{};migrate(d);st=d;save();setStatus('');U.tab='resumo';R();$('status').innerHTML='<div class="note" style="color:var(--ok)">Dados importados.</div>';setTimeout(()=>setStatus(''),3000)}
+try{const d=JSON.parse(await f.text());
+if(d&&Array.isArray(d.purchases)){if(!st)st={E:[],rules:[],dis:{},nid:5000};st.compras={purchases:d.purchases,updated:new Date().toISOString()};save();U.tab='compras';U.ctab='resumo';R();window.scrollTo(0,0);$('status').innerHTML=`<div class="note" style="color:var(--ok)">Compras importadas: ${d.purchases.length} talões.</div>`;setTimeout(()=>setStatus(''),3000);return}
+if(!validState(d))throw 0;if(!d.compras&&st&&st.compras)d.compras=st.compras;d.dis=d.dis||{};migrate(d);st=d;save();setStatus('');U.tab='resumo';R();$('status').innerHTML='<div class="note" style="color:var(--ok)">Dados importados.</div>';setTimeout(()=>setStatus(''),3000)}
 catch(err){setStatus('Este ficheiro não é uma cópia de segurança válida.')}});
 st=loadLocal();if(migrate(st))save();R();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
