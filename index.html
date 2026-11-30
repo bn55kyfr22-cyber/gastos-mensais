@@ -44,7 +44,8 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 .top{display:flex;align-items:center;justify-content:center;margin:4px 0 12px}
 .ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--muted)}
-.ib:hover{background:var(--line)}
+@media (hover:hover){.ib:hover{background:var(--line)}}
+.ib:focus:not(:focus-visible){outline:none}
 .mes{font-weight:500;font-size:17px;min-width:140px;text-align:center}
 .card{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:12px;border:1px solid var(--line)}
 .lbl{font-size:13px;color:var(--muted)}
