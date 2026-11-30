@@ -85,7 +85,7 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 </head>
 <body>
 <div class="wrap">
-<div id="hello" style="text-align:center;font-size:13px;color:var(--muted);margin-top:4px;min-height:18px"></div>
+<div id="hello" style="text-align:center;font-size:15px;font-weight:500;color:var(--ink);margin-top:6px;min-height:20px"></div>
 <div class="top">
 <div style="display:flex;align-items:center"><button class="ib" id="prev" aria-label="Mês anterior"><span class="ms">chevron_left</span></button>
 <span class="mes" id="mes">…</span>
@@ -169,7 +169,7 @@ return `<div class="card" style="border:1.5px solid var(--acc);background:var(--
 <div style="flex:1"><div style="font-size:15px;font-weight:500;color:var(--acc)">${q} sai um débito direto</div><div style="font-size:15px;margin-top:2px"><b style="font-weight:500">${esc(a.g.n)}</b> · ${vtx(a.g)} a ${a.dt.getDate()} de ${MESES[a.dt.getMonth()].toLowerCase()}.</div><div class="lbl" style="margin-top:2px">Confirma que tens saldo na conta.</div></div>
 <button class="ib" style="width:32px;height:32px" data-a="dis" data-k="${esc(a.key)}" aria-label="Fechar aviso"><span class="ms">close</span></button></div>`}).join('')}
 function resumo(){
-const {A,G,I,Ac,Rd,F,real}=tot(U.y,U.m),spent=sum(A.filter(x=>x.t==='g'&&x.c!=='invest'&&paid(x)))-sum(A.filter(x=>x.t==='a'&&paid(x))),sobra=Rd-real-I,base=Math.max(Rd,1),pf=Math.min(100,F/base*100),pv=Math.max(0,Math.min(100-pf,(real-F)/base*100)),pi=Math.max(0,Math.min(100-pf-pv,I/base*100)),p=(real+I)/base*100;
+const {A,G,I,Ac,Rd,F,real}=tot(U.y,U.m),spent=sum(A.filter(x=>x.t==='g'&&x.c!=='invest'&&(!x.rule||paid(x))))-sum(A.filter(x=>x.t==='a'&&(!x.rule||paid(x)))),sobra=Rd-real-I,base=Math.max(Rd,1),pf=Math.min(100,F/base*100),pv=Math.max(0,Math.min(100-pf,(real-F)/base*100)),pi=Math.max(0,Math.min(100-pf-pv,I/base*100)),p=(real+I)/base*100;
 const by={};A.filter(g=>g.t==='g'&&g.c!=='invest').forEach(g=>by[g.c]=(by[g.c]||0)+g.v);const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
 const bolt=sum(A.filter(g=>g.t==='g'&&/bolt|uber/i.test(g.n)));const neg=sobra<0;
 const hist=[];for(let i=3;i>=0;i--){let y=U.y,m=U.m-i;if(m<0){m+=12;y--}hist.push({l:MESES[m].slice(0,3),...tot(y,m),cur:i===0})}
