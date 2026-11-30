@@ -121,7 +121,7 @@ const cat=c=>C[c]||C.outros;
 function ic(c,s){const k=cat(c);return `<div class="ic${s?' s':''}" style="background:${k[2]}26;color:${k[2]}"><span class="ms">${k[1]}</span></div>`}
 function icT(g,s){return g.t==='g'?ic(g.c,s):`<div class="ic${s?' s':''}" style="background:var(--ok-bg);color:var(--ok)"><span class="ms">${g.t==='r'?'account_balance_wallet':'undo'}</span></div>`}
 function occRaw(y,m){if(!st)return[];const k=ymOf(y,m),n=dimOf(y,m);
-return (st.rules||[]).filter(r=>k>=r.from&&(!r.until||k<=r.until)).map(r=>{const ov=r.ov&&r.ov[k]!=null?r.ov[k]:null,conf=!!(r.var&&ov!=null);return{id:'r'+r.id,nx:!!r.nx,n:r.n,v:ov!=null?ov:(r.var?est(r):r.v),var:!!r.var,conf,c:r.c,t:r.t,fixo:r.t==='g',rule:1,date:`${k}-${p2(Math.min(r.d,n))}`}}).concat((st.E||[]).filter(e=>String(e.date).startsWith(k)))}
+return (st.rules||[]).filter(r=>k>=r.from&&(!r.until||k<=r.until)).map(r=>{const ov=r.ov&&r.ov[k]!=null?r.ov[k]:null,conf=!!(r.var&&ov!=null);return{id:'r'+r.id,pd:!!(r.pd&&r.pd[k]),nx:!!r.nx,n:r.n,v:ov!=null?ov:(r.var?est(r):r.v),var:!!r.var,conf,c:r.c,t:r.t,fixo:r.t==='g',rule:1,date:`${k}-${p2(Math.min(r.d,n))}`}}).concat((st.E||[]).filter(e=>String(e.date).startsWith(k)))}
 function occ(y,m){let py=y,pm=m-1;if(pm<0){pm=11;py--}return occRaw(y,m).filter(g=>!g.nx).concat(occRaw(py,pm).filter(g=>g.nx))}
 const all=()=>occ(U.y,U.m);
 const dlabel=g=>{const mm=+g.date.slice(5,7)-1;return `${day(g)} de ${MESES[mm].toLowerCase()}${mm!==U.m?' · conta para '+MESES[U.m].toLowerCase():''}`};
@@ -129,7 +129,7 @@ function est(r){const k=norm(r.n),vals=(st.E||[]).filter(e=>e.t==='g'&&norm(e.n)
 return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*100)/100:r.v}
 const vtx=g=>(g.var&&!g.conf?'≈ ':'')+eur(g.v);
 const day=g=>+g.date.slice(8);
-const paid=g=>new Date(g.date+'T00:00')<=TODAY;
+const paid=g=>!!g.pd||new Date(g.date+'T00:00')<=TODAY;
 function tot(y,m){const A=occ(y,m),G=sum(A.filter(x=>x.t==='g'&&x.c!=='invest')),I=sum(A.filter(x=>x.t==='g'&&x.c==='invest')),Ac=sum(A.filter(x=>x.t==='a')),Rd=sum(A.filter(x=>x.t==='r'));return{A,G,I,Ac,Rd,F:sum(A.filter(x=>x.t==='g'&&x.fixo&&x.c!=='invest')),real:G-Ac}}
 const KEY='gastos-state';
 function save(){if(!st)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){setStatus('Não foi possível guardar a última alteração. Faz uma cópia de segurança.')}}
@@ -258,7 +258,7 @@ dupKeep(){U.dupw=null;R()},
 edit(b){U.edit=b.dataset.id;U.editYm=b.dataset.d||ym();U.only=true;R();$('form').scrollIntoView({behavior:'smooth',block:'start'})},
 cancel(){U.edit=null;R()},
 saveEdit(){const f=readForm();if(!f)return;
-if(U.edit[0]==='r'){const r=st.rules.find(x=>'r'+x.id===U.edit),ek=U.editYm||ym();if(r&&(r.var||U.only)){r.ov=r.ov||{};r.ov[ek]=f.v;if(r.var){r.n=f.n||r.n;r.d=+f.date.slice(8)}}else if(r){const k=ek;if(k>r.from&&r.v!==f.v){st.rules.push({...r,id:nid(),v:f.v,n:f.n||r.n,d:+f.date.slice(8),from:k});r.until=prevYm(k)}else{r.v=f.v;r.n=f.n||r.n;r.d=+f.date.slice(8)}}}
+if(U.edit[0]==='r'){const r=st.rules.find(x=>'r'+x.id===U.edit),ek=U.editYm||ym();if(r){r.pd=r.pd||{};r.pd[ek]=true}if(r&&(r.var||U.only)){r.ov=r.ov||{};r.ov[ek]=f.v;if(r.var){r.n=f.n||r.n;r.d=+f.date.slice(8)}}else if(r){const k=ek;if(k>r.from&&r.v!==f.v){st.rules.push({...r,id:nid(),v:f.v,n:f.n||r.n,d:+f.date.slice(8),from:k});r.until=prevYm(k)}else{r.v=f.v;r.n=f.n||r.n;r.d=+f.date.slice(8)}}}
 else{const e=findItem(U.edit);if(e){e.v=f.v;e.n=f.n||e.n;e.date=f.date}}
 U.edit=null;save();R()},
 only(b){U.only=b.dataset.v==='1';document.querySelectorAll('[data-a=only]').forEach(x=>x.classList.toggle('on',x.dataset.v===b.dataset.v))},
