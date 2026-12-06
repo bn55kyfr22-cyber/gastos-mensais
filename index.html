@@ -114,6 +114,7 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 <div style="display:flex;align-items:center"><button class="ib" id="prev" aria-label="Mês anterior"><span class="ms">chevron_left</span></button>
 <span class="mes" id="mes">…</span>
 <button class="ib" id="next" aria-label="Mês seguinte"><span class="ms">chevron_right</span></button></div>
+<button class="ib" data-a="gOpen" style="position:absolute;left:2px;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border:1.5px solid var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 8%,transparent)" aria-label="Objetivos de poupança"><span class="ms" style="font-size:22px">savings</span></button>
 <button class="ib" data-a="cOpen" style="position:absolute;right:2px;color:#639922;background:#63992222;border:1.5px solid #639922;box-shadow:0 0 0 4px #63992214" aria-label="Compras de supermercado"><span class="ms" style="font-size:22px">shopping_cart</span></button>
 </div>
 <div id="status"></div>
@@ -183,7 +184,41 @@ function R(){applyProfile();$('mes').textContent=MESES[U.m]+' '+U.y;
 const v=$('view');
 if(!st){v.innerHTML=welcome();return}
 if(!st.profile){v.innerHTML=picker();return}
-v.innerHTML={resumo,gastos,cal,compras}[U.tab]()+(U.tab==='resumo'?backupHTML():'');v.style.animation='none';void v.offsetWidth;v.style.animation=''}
+v.innerHTML={resumo,gastos,cal,compras,objetivos}[U.tab]()+(U.tab==='resumo'?backupHTML():'');v.style.animation='none';void v.offsetWidth;v.style.animation=''}
+
+/* ===== Objetivos de poupança ===== */
+const gL=()=>(st&&Array.isArray(st.goals))?st.goals:[];
+const curYm=()=>ymOf(TODAY.getFullYear(),TODAY.getMonth());
+const mBetween=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return (y2-y1)*12+(m2-m1)+1};
+const mAdd=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n-1;y+=Math.floor((m-1)/12);m=((m-1)%12)+1;return `${y}-${p2(m)}`};
+const mLab=k=>MESES[+k.slice(5)-1].toLowerCase().slice(0,3)+' '+k.slice(0,4);
+const gSaved=g=>sum(g.saved||[]);
+function gSavedIn(k){return sum(gL().flatMap(g=>(g.saved||[]).filter(s=>String(s.date).startsWith(k))))}
+function gCard(g){const s=gSaved(g),cur=curYm(),tot=Math.max(1,mBetween(g.start,g.end)),left=Math.max(1,mBetween(cur,g.end)),done=s>=g.y-0.005,
+ elPrev=Math.max(0,Math.min(tot,mBetween(g.start,cur)-1)),ok=done||s>=g.y/tot*elPrev-0.005,p=Math.min(100,s/g.y*100),
+ mesP=sum((g.saved||[]).filter(x=>String(x.date).startsWith(cur))),need=Math.max(0,(g.y-(s-mesP))/left-mesP);
+ return `<div style="background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1.5px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 18%,transparent)">
+ <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="width:40px;height:40px;border-radius:50%;background:var(--card);color:var(--acc);display:flex;align-items:center;justify-content:center"><span class="ms">flag</span></div><div style="flex:1"><div style="font-weight:500">${esc(g.n)}</div><div class="lbl" style="font-size:12px">até ${mLab(g.end)}</div></div><span style="font-size:12px;padding:3px 10px;border-radius:999px;background:var(--card);color:var(--${ok?'ok':'warn'})">${done?'Concluído':ok?'No caminho certo':'Atrasado'}</span></div>
+ <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="big" style="font-size:28px">${eur(s)}</span><span class="lbl">de ${eur(g.y)}</span></div>
+ <div style="height:12px;background:var(--card);border-radius:6px;overflow:hidden;margin:10px 0 6px"><div style="height:12px;width:${p}%;background:var(--acc);border-radius:6px"></div></div>
+ <div class="lbl">${Math.round(p)}% · faltam ${eur(Math.max(0,g.y-s))}</div>
+ ${done?'':`<div style="margin-top:12px;padding:10px 12px;background:var(--card);border-radius:10px;font-size:15px">Este mês: ${need>0.005?`põe de lado <b style="font-weight:500">${eur(need)}</b>`:'<b style="font-weight:500">já cumpriste</b>'}${mesP?` · já puseste ${eur(mesP)}`:''}</div>`}
+ ${(g.saved||[]).length?`<details style="margin-top:10px"><summary class="lbl" style="cursor:pointer">Ver poupanças (${g.saved.length})</summary>${g.saved.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="row" style="padding:8px 0"><div class="t" style="font-size:14px">${+x.date.slice(8)}/${x.date.slice(5,7)}/${x.date.slice(0,4)}</div><span class="amt" style="font-size:14px">${eur(x.v)}</span><button class="ib" style="width:34px;height:34px" data-a="gDelS" data-g="${g.id}" data-id="${x.id}" aria-label="Apagar poupança"><span class="ms" style="font-size:18px">delete</span></button></div>`).join('')}</details>`:''}
+ <div style="text-align:right;margin-top:6px"><button class="lbl" style="font-size:12px;text-decoration:underline" data-a="gDel" data-id="${g.id}">Apagar objetivo</button></div></div>`}
+function objetivos(){const L=gL(),cur=curYm(),gm=U.gmode||1;
+ const top=`<div style="display:flex;align-items:center;gap:6px;margin:-4px 0 10px"><button class="ib" data-a="cBack" aria-label="Voltar ao resumo"><span class="ms">arrow_back</span></button><div class="h" style="margin:0;display:flex;align-items:center;gap:6px"><span class="ms" style="color:var(--acc)">savings</span>Objetivos de poupança</div></div>`;
+ const reg=L.length?`<div class="card"><div class="h"><span class="ms">add_card</span> Registar poupança</div><div class="g2" style="margin-bottom:8px"><input id="gsv" type="text" inputmode="decimal" placeholder="Valor €"><select id="gsg">${L.map(g=>`<option value="${g.id}">${esc(g.n)}</option>`).join('')}</select></div><input id="gsd" type="date" value="${cur}-${p2(TODAY.getDate())}" style="margin-bottom:8px"><p id="gse" class="err"></p><button class="btn p" data-a="gSave"><span class="ms">savings</span>Guardar poupança</button><div class="lbl" style="font-size:12px;margin-top:8px">Não conta como gasto: sai só da sobra do mês.</div></div>`:'';
+ const form=`<div class="card"><div class="h"><span class="ms">flag</span> Novo objetivo</div><input id="gn" placeholder="Férias, fundo de emergência…" style="margin-bottom:10px">
+ <div class="seg">${[[1,'Valor final e data'],[2,'Valor por mês']].map(x=>`<button class="${gm===x[0]?'on':''}" data-a="gMode" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+ ${gm===1?`<div class="g2"><input id="gy" type="text" inputmode="decimal" placeholder="Valor final €"><input id="gd" type="month" value="${mAdd(cur,12)}"></div>`:`<div class="g2"><input id="gx" type="text" inputmode="decimal" placeholder="€ por mês"><input id="gmn" type="text" inputmode="numeric" placeholder="Nº de meses"></div>`}
+ <div id="gcalc" class="lbl" style="margin:10px 0;min-height:20px"></div><p id="ge" class="err"></p><button class="btn p" data-a="gAdd"><span class="ms">add</span>Criar objetivo</button></div>`;
+ return top+(L.length?L.map(gCard).join(''):`<div class="card" style="text-align:center;padding:24px 16px"><span class="ms" style="font-size:40px;color:var(--acc)">savings</span><div class="h" style="margin-top:8px">Cria o teu primeiro objetivo</div><div class="lbl">Diz quanto queres juntar e até quando, e a app diz quanto pôr de lado por mês.</div></div>`)+reg+form}
+function gNum(id){const el=$(id);return el?parseFloat(String(el.value).trim().replace(/\s|€/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.')):NaN}
+function gCalc(){const c=$('gcalc');if(!c)return;const cur=curYm();
+ if((U.gmode||1)===1){const y=gNum('gy'),d=$('gd')&&$('gd').value;if(y>0&&d){const n=mBetween(cur,d);c.innerHTML=n>0?`Tens de poupar <b style="font-weight:500;color:var(--ink)">${eur(y/n)} por mês</b> durante ${n} ${n===1?'mês':'meses'}.`:'Escolhe uma data futura.'}else c.textContent=''}
+ else{const x=gNum('gx'),n=parseInt($('gmn')&&$('gmn').value);if(x>0&&n>0)c.innerHTML=`Em ${mLab(mAdd(cur,n))} ficas com <b style="font-weight:500;color:var(--ink)">${eur(x*n)}</b>.`;else c.textContent=''}}
+document.addEventListener('input',e=>{if(['gy','gd','gx','gmn'].includes(e.target.id)){gCalc();const er=$('ge');if(er)er.textContent=''}if(e.target.id==='gsv'){const er=$('gse');if(er)er.textContent=''}});
+
 /* ===== Compras de supermercado (talões) ===== */
 const CC={"Bebé":["child_care","#D4537E"],"Brinquedos":["toys","#534AB7"],"Doces e snacks":["cookie","#D85A30"],"Carne e peixe":["set_meal","#B42828"],"Laticínios":["egg","#378ADD"],"Fruta e legumes":["nutrition","#639922"],"Pão e cereais":["bakery_dining","#BA7517"],"Mercearia":["kitchen","#7F77DD"],"Bebidas":["local_cafe","#0F6E56"],"Limpeza":["cleaning_services","#1D9E75"],"Higiene":["soap","#5B8DEF"],"Saúde":["favorite","#E24B4A"],"Animais":["pets","#8A5A00"],"Sem detalhe":["help","#888780"],"Outros":["more_horiz","#5F5E5A"]};
 const CSTORE={"Pingo Doce":"#639922","Continente":"#E24B4A","Auchan":"#D85A30","Wells":"#378ADD","Lidl":"#185FA5"};
@@ -259,7 +294,7 @@ return `<div class="card" style="border:1.5px solid var(--acc);background:var(--
 <div style="flex:1"><div style="font-size:15px;font-weight:500;color:var(--acc)">${q} sai um débito direto</div><div style="font-size:15px;margin-top:2px"><b style="font-weight:500">${esc(a.g.n)}</b> · ${vtx(a.g)} a ${a.dt.getDate()} de ${MESES[a.dt.getMonth()].toLowerCase()}.</div><div class="lbl" style="margin-top:2px">Confirma que tens saldo na conta.</div></div>
 <button class="ib" style="width:32px;height:32px" data-a="dis" data-k="${esc(a.key)}" aria-label="Fechar aviso"><span class="ms">close</span></button></div>`}).join('')}
 function resumo(){
-const {A,G,I,Ac,Rd,F,real}=tot(U.y,U.m),spent=sum(A.filter(x=>x.t==='g'&&(!x.rule||paid(x)))),gross=G+I,now=sum(A.filter(x=>x.t!=='g'&&(!x.rule||paid(x))))-spent,sobra=Rd-real-I,base=Math.max(Rd,1),pf=Math.min(100,F/base*100),pv=Math.max(0,Math.min(100-pf,(real-F)/base*100)),pi=Math.max(0,Math.min(100-pf-pv,I/base*100)),p=(real+I)/base*100;
+const {A,G,I,Ac,Rd,F,real}=tot(U.y,U.m),spent=sum(A.filter(x=>x.t==='g'&&(!x.rule||paid(x)))),gross=G+I,Pm=gSavedIn(ym()),now=sum(A.filter(x=>x.t!=='g'&&(!x.rule||paid(x))))-spent-Pm,sobra=Rd-real-I-Pm,base=Math.max(Rd,1),pf=Math.min(100,F/base*100),pv=Math.max(0,Math.min(100-pf,(real-F)/base*100)),pi=Math.max(0,Math.min(100-pf-pv,I/base*100)),p=(real+I)/base*100;
 const by={};A.filter(g=>g.t==='g'&&g.c!=='invest').forEach(g=>by[g.c]=(by[g.c]||0)+g.v);const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
 const bolt=sum(A.filter(g=>g.t==='g'&&/bolt|uber/i.test(g.n)));const neg=sobra<0;
 const hist=[];for(let i=3;i>=0;i--){let y=U.y,m=U.m-i;if(m<0){m+=12;y--}hist.push({l:MESES[m].slice(0,3),...tot(y,m),cur:i===0})}
@@ -375,6 +410,16 @@ function migrate(d){if(!d||d.mv>=2)return false;const f=x=>x.t==='r'||/^empr[eé
 function prevYm(k){let[y,m]=k.split('-').map(Number);m--;if(m<1){m=12;y--}return `${y}-${p2(m)}`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){e.preventDefault();A[b.dataset.a](b)}});
 document.addEventListener('change',e=>{if(e.target.id==='vf')U.fixo=e.target.checked});
+Object.assign(A,{gOpen(){U.tab='objetivos';R();window.scrollTo(0,0)},
+gMode(b){U.gmode=+b.dataset.v;R()},
+gAdd(){const n=($('gn').value||'').trim()||'Objetivo',cur=curYm();let y,end;
+ if((U.gmode||1)===1){y=gNum('gy');end=$('gd').value;if(!(y>0)||!end||mBetween(cur,end)<1){$('ge').textContent='Indica o valor final e uma data futura.';return}}
+ else{const x=gNum('gx'),m=parseInt($('gmn').value);if(!(x>0)||!(m>0)){$('ge').textContent='Indica o valor por mês e o número de meses.';return}y=Math.round(x*m*100)/100;end=mAdd(cur,m)}
+ st.goals=gL().concat([{id:nid(),n,y:Math.round(y*100)/100,start:cur,end,saved:[]}]);save();R()},
+gSave(){const v=gNum('gsv'),g=gL().find(x=>String(x.id)===$('gsg').value),d=$('gsd').value||curYm()+'-01';if(!(v>0)||!g){$('gse').textContent='Indica um valor maior que zero.';return}
+ g.saved=(g.saved||[]).concat([{id:nid(),date:d,v:Math.round(v*100)/100}]);save();R()},
+gDelS(b){const g=gL().find(x=>String(x.id)===b.dataset.g);if(g){g.saved=(g.saved||[]).filter(x=>String(x.id)!==b.dataset.id);save();R()}},
+gDel(b){const g=gL().find(x=>String(x.id)===b.dataset.id);if(!g)return;if(U.gconf!==g.id){U.gconf=g.id;b.textContent='Toca outra vez para apagar';setTimeout(()=>{U.gconf=null},4000);return}st.goals=gL().filter(x=>x!==g);U.gconf=null;save();R()}});
 document.addEventListener('input',e=>{if(e.target.id==='va')$('ea').textContent=''});
 $('prev').onclick=()=>A.mv(-1);$('next').onclick=()=>A.mv(1);
 document.querySelectorAll('.nb').forEach(b=>b.onclick=()=>{U.tab=b.dataset.t;U.edit=null;R();window.scrollTo(0,0)});
