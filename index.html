@@ -105,6 +105,11 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 .seg button{display:flex;align-items:center;justify-content:center;gap:4px}
 .top{position:relative}
 @media (prefers-reduced-motion:no-preference){.view{animation:f .18s ease-out}@keyframes f{from{opacity:.4;transform:translateY(4px)}}}
+.jfr{transition:y 1s cubic-bezier(.3,1.3,.5,1),height 1s cubic-bezier(.3,1.3,.5,1)}.jwg{transition:transform 1s cubic-bezier(.3,1.3,.5,1)}
+.jwv{animation:jwv 3s linear infinite}@keyframes jwv{to{transform:translateX(-40px)}}
+.jcoin{animation:jdrop .7s cubic-bezier(.5,0,1,1) forwards}@keyframes jdrop{85%{opacity:1}to{transform:translateY(var(--dy));opacity:0}}
+.jpop{animation:jpop .5s ease}@keyframes jpop{50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.jfr,.jwg,.jwv,.jcoin,.jpop{animation:none;transition:none}}
 </style>
 </head>
 <body>
@@ -194,14 +199,22 @@ const mAdd=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n-1;y+=Math.floor((m-1)/
 const mLab=k=>MESES[+k.slice(5)-1].toLowerCase().slice(0,3)+' '+k.slice(0,4);
 const gSaved=g=>sum(g.saved||[]);
 function gSavedIn(k){return sum(gL().flatMap(g=>(g.saved||[]).filter(s=>String(s.date).startsWith(k))))}
+const JT=44,JB=150,jLv=p=>JB-(JB-JT)*Math.min(100,p)/100;
+function gJar(g,p,an){const l=jLv(p),k=esc(String(g.id));
+ return `<svg viewBox="0 0 160 160" width="112" height="112" role="img" aria-label="Frasco ${Math.round(p)}% cheio" style="flex:none"><defs><clipPath id="cj${k}"><rect x="28" y="44" width="104" height="106" rx="24"/></clipPath></defs>
+ <g clip-path="url(#cj${k})"><rect width="160" height="160" fill="var(--sunk)"/><rect id="gf${k}" class="jfr" x="0" y="${l}" width="160" height="${JB-l}" fill="var(--acc)"/>
+ <g id="gw${k}" class="jwg" style="transform:translateY(${l-6}px)"><path class="jwv" d="M0 6Q10 0 20 6T40 6T60 6T80 6T100 6T120 6T140 6T160 6T180 6T200 6V14H0Z" fill="var(--acc)" opacity="${p>0&&p<100?0.6:0}"/></g></g>
+ <rect x="28" y="44" width="104" height="106" rx="24" fill="none" stroke="var(--acc)" stroke-width="4"/><rect x="44" y="30" width="72" height="16" rx="4" fill="var(--sunk)" stroke="var(--acc)" stroke-width="4"/>
+ <rect x="38" y="12" width="84" height="20" rx="6" fill="var(--acc)"/><rect x="66" y="19" width="28" height="5" rx="2.5" fill="var(--bg)"/>
+ <path d="M44 62Q40 90 44 118" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.18"/>
+ ${an?`<g class="jcoin" style="--dy:${Math.max(10,l-24)}px"><circle cx="80" cy="18" r="9" fill="#EF9F27" stroke="#854F0B" stroke-width="2"/><circle cx="80" cy="18" r="4" fill="none" stroke="#BA7517" stroke-width="1.5"/></g>`:''}</svg>`}
 function gCard(g){const s=gSaved(g),cur=curYm(),tot=Math.max(1,mBetween(g.start,g.end)),left=Math.max(1,mBetween(cur,g.end)),done=s>=g.y-0.005,
  elPrev=Math.max(0,Math.min(tot,mBetween(g.start,cur)-1)),ok=done||s>=g.y/tot*elPrev-0.005,p=Math.min(100,s/g.y*100),
- mesP=sum((g.saved||[]).filter(x=>String(x.date).startsWith(cur))),need=Math.max(0,(g.y-(s-mesP))/left-mesP);
+ mesP=sum((g.saved||[]).filter(x=>String(x.date).startsWith(cur))),need=Math.max(0,(g.y-(s-mesP))/left-mesP),an=U.gAnim&&U.gAnim.id===g.id?U.gAnim:null;
  return `<div style="background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1.5px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 18%,transparent)">
  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="width:40px;height:40px;border-radius:50%;background:var(--card);color:var(--acc);display:flex;align-items:center;justify-content:center"><span class="ms">flag</span></div><div style="flex:1"><div style="font-weight:500">${esc(g.n)}</div><div class="lbl" style="font-size:12px">até ${mLab(g.end)}</div></div><span style="font-size:12px;padding:3px 10px;border-radius:999px;background:var(--card);color:var(--${ok?'ok':'warn'})">${done?'Concluído':ok?'No caminho certo':'Atrasado'}</span></div>
- <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="big" style="font-size:28px">${eur(s)}</span><span class="lbl">de ${eur(g.y)}</span></div>
- <div style="height:12px;background:var(--card);border-radius:6px;overflow:hidden;margin:10px 0 6px"><div style="height:12px;width:${p}%;background:var(--acc);border-radius:6px"></div></div>
- <div class="lbl">${Math.round(p)}% · faltam ${eur(Math.max(0,g.y-s))}</div>
+ <div style="display:flex;align-items:center;justify-content:center;gap:22px;padding:4px 0">${gJar(g,an?an.p0:p,an)}
+ <div style="min-width:120px"><div id="gpc${g.id}" style="font-size:30px;font-weight:500;color:var(--acc)">${Math.round(an?an.p0:p)}%</div><div style="font-size:20px;font-weight:500">${eur(s)}</div><div class="lbl">de ${eur(g.y)}</div><div class="lbl" style="margin-top:4px">${done?'Objetivo cumprido 🎉':'faltam '+eur(Math.max(0,g.y-s))}</div></div></div>
  ${done?'':`<div style="margin-top:12px;padding:10px 12px;background:var(--card);border-radius:10px;font-size:15px">Este mês: ${need>0.005?`põe de lado <b style="font-weight:500">${eur(need)}</b>`:'<b style="font-weight:500">já cumpriste</b>'}${mesP?` · já puseste ${eur(mesP)}`:''}</div>`}
  ${(g.saved||[]).length?`<details style="margin-top:10px"><summary class="lbl" style="cursor:pointer">Ver poupanças (${g.saved.length})</summary>${g.saved.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="row" style="padding:8px 0"><div class="t" style="font-size:14px">${+x.date.slice(8)}/${x.date.slice(5,7)}/${x.date.slice(0,4)}</div><span class="amt" style="font-size:14px">${eur(x.v)}</span><button class="ib" style="width:34px;height:34px" data-a="gDelS" data-g="${g.id}" data-id="${x.id}" aria-label="Apagar poupança"><span class="ms" style="font-size:18px">delete</span></button></div>`).join('')}</details>`:''}
  <div style="text-align:right;margin-top:6px"><button class="lbl" style="font-size:12px;text-decoration:underline" data-a="gDel" data-id="${g.id}">Apagar objetivo</button></div></div>`}
@@ -417,7 +430,10 @@ gAdd(){const n=($('gn').value||'').trim()||'Objetivo',cur=curYm();let y,end;
  else{const x=gNum('gx'),m=parseInt($('gmn').value);if(!(x>0)||!(m>0)){$('ge').textContent='Indica o valor por mês e o número de meses.';return}y=Math.round(x*m*100)/100;end=mAdd(cur,m)}
  st.goals=gL().concat([{id:nid(),n,y:Math.round(y*100)/100,start:cur,end,saved:[]}]);save();R()},
 gSave(){const v=gNum('gsv'),g=gL().find(x=>String(x.id)===$('gsg').value),d=$('gsd').value||curYm()+'-01';if(!(v>0)||!g){$('gse').textContent='Indica um valor maior que zero.';return}
- g.saved=(g.saved||[]).concat([{id:nid(),date:d,v:Math.round(v*100)/100}]);save();R()},
+ const p0=Math.min(100,gSaved(g)/g.y*100);g.saved=(g.saved||[]).concat([{id:nid(),date:d,v:Math.round(v*100)/100}]);save();U.gAnim={id:g.id,p0};R();U.gAnim=null;
+ const c=document.getElementById('gf'+g.id);if(c)c.closest('svg').parentNode.parentNode.scrollIntoView({behavior:'smooth',block:'center'});
+ setTimeout(()=>{const p=Math.min(100,gSaved(g)/g.y*100),l=jLv(p),f=document.getElementById('gf'+g.id),w=document.getElementById('gw'+g.id),t=document.getElementById('gpc'+g.id);if(!f)return;
+ f.setAttribute('y',l);f.setAttribute('height',JB-l);if(w){w.style.transform=`translateY(${l-6}px)`;w.firstElementChild.setAttribute('opacity',p>0&&p<100?0.6:0)}if(t){t.textContent=Math.round(p)+'%';t.classList.add('jpop')}},650)},
 gDelS(b){const g=gL().find(x=>String(x.id)===b.dataset.g);if(g){g.saved=(g.saved||[]).filter(x=>String(x.id)!==b.dataset.id);save();R()}},
 gDel(b){const g=gL().find(x=>String(x.id)===b.dataset.id);if(!g)return;if(U.gconf!==g.id){U.gconf=g.id;b.textContent='Toca outra vez para apagar';setTimeout(()=>{U.gconf=null},4000);return}st.goals=gL().filter(x=>x!==g);U.gconf=null;save();R()}});
 document.addEventListener('input',e=>{if(e.target.id==='va')$('ea').textContent=''});
