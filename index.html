@@ -178,7 +178,7 @@ function backupHTML(){const lb=st.lastBackup?new Date(st.lastBackup).toLocaleDat
 return `<div class="card"><div class="h"><span class="ms">shield</span> Cópia de segurança</div><div class="lbl" style="margin-bottom:10px">Os dados ficam só neste telemóvel. ${lb?`Última cópia: ${lb}.`:'Ainda não fizeste nenhuma cópia.'} Faz uma por mês e guarda-a no Drive ou no iCloud.</div><div class="g2"><button class="btn g" style="margin:0" data-a="exp"><span class="ms">download</span>Exportar</button><button class="btn g" style="margin:0" data-a="imp"><span class="ms">upload_file</span>Importar</button></div></div><div class="card" style="display:flex;align-items:center;justify-content:space-between"><span class="lbl">Perfil: <b style="font-weight:500;color:var(--ink)">${prof()?prof().n:''}</b></span><button class="btn g" style="width:auto;height:38px;padding:0 14px;margin:0" data-a="chProf">Mudar</button></div>`}
 function setStatus(t){$('status').innerHTML=t?`<div class="note" style="color:var(--bad)">${esc(t)}</div>`:''}
 function avisos(){const out=[];for(let k=0;k<=2;k++){const dt=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+k),ds=`${ymOf(dt.getFullYear(),dt.getMonth())}-${p2(dt.getDate())}`;
-occRaw(dt.getFullYear(),dt.getMonth()).filter(g=>g.t==='g'&&g.fixo&&g.date===ds).forEach(g=>{const key=g.n+'|'+ds;if(!(st.dis||{})[key])out.push({g,k,dt,key})})}return out}
+occRaw(dt.getFullYear(),dt.getMonth()).filter(g=>g.t==='g'&&g.fixo&&!g.pd&&g.date===ds).forEach(g=>{const key=g.n+'|'+ds;if(!(st.dis||{})[key])out.push({g,k,dt,key})})}return out}
 const PROF={tiago:{n:'Tiago',c:'#2563C9',cd:'#6FA0F0',bg:'#E6F1FB',bgd:'#1D2B44',theme:null,cats:null},
 mafalda:{n:'Mafalda',c:'#0F6E56',cd:'#5DCAA5',bg:'#E1F5EE',bgd:'#14302A',theme:null,cats:['super','compras','saude','filhos','transp','contas','casa','rest','animais','outros']}};
 const prof=()=>st&&PROF[st.profile];
@@ -362,7 +362,7 @@ function gastos(){
 const L=all().sort((a,b)=>b.date.localeCompare(a.date)||(a.t==='g'?1:-1));let last='',list='';
 L.forEach(g=>{if(g.date!==last){last=g.date;list+=`<div class="lbl" style="margin-top:12px;font-size:12px">${dlabel(g)}</div>`}
 const tg=g.t==='a'?'<span class="tag ok">Acerto</span>':g.t==='r'?'<span class="tag ok">Rendimento</span>':g.fixo?'<span class="tag"><span class="ms" style="font-size:12px">repeat</span>Fixo'+(g.var?(g.conf?' · varia':' · estimado'):'')+'</span>':g.imp?'<span class="tag" style="background:#F0B85A26;color:var(--warn)">Imprevisto</span>':'';
-list+=`<button class="row" data-a="edit" data-id="${esc(g.id)}" data-d="${g.date.slice(0,7)}">${icT(g)}<div class="t">${esc(g.n)}${tg}<div class="lbl" style="font-size:12px">${g.t==='g'?cat(g.c)[0]:g.t==='a'?'Devolvido':'Entrada'}</div></div><span class="amt" style="${g.t!=='g'?'color:var(--ok)':''}">${g.t!=='g'?'+':''}${vtx(g)}</span></button>`});
+list+=`<button class="row" data-a="edit" data-id="${esc(g.id)}" data-d="${g.date.slice(0,7)}">${icT(g)}<div class="t">${esc(g.n)}${tg}<div class="lbl" style="font-size:12px">${g.t==='g'?cat(g.c)[0]:g.t==='a'?'Devolvido':'Entrada'}${g.rule?(paid(g)?(g.pd&&new Date(g.date+'T00:00')>TODAY?` · <span style="color:var(--ok)">já ${g.t==='r'?'recebido':'pago'}</span>`:''):` · por ${g.t==='r'?'receber':'pagar'}`):''}</div></div><span class="amt" style="${g.t!=='g'?'color:var(--ok)':''}">${g.t!=='g'?'+':''}${vtx(g)}</span></button>`});
 const sk=skipped(U.y,U.m);if(sk.length)list+=`<div class="lbl" style="margin-top:14px;font-size:12px">Não acontece este mês</div>`+sk.map(({r,k})=>`<div class="row" style="cursor:default">${`<span class="ic" style="background:var(--sunk);color:var(--muted)"><span class="ms">event_busy</span></span>`}<div class="t" style="color:var(--muted)">${esc(r.n)}<div class="lbl" style="font-size:12px">${eur(r.var?est(r):r.v)} · volta no próximo mês</div></div><button class="pill" style="margin:0;flex:none;min-height:40px" data-a="unskip" data-id="${esc(r.id)}" data-d="${k}"><span class="ms" style="font-size:18px">undo</span>Repor</button></div>`).join('');
 const t=tot(U.y,U.m),ed=U.edit&&findItem(U.edit);
 if(U.edit&&!ed)U.edit=null;
@@ -380,6 +380,7 @@ ${tipo!=='a'&&!ed?`<label style="display:flex;align-items:center;gap:8px;font-si
 ${tipo==='g'&&!(ed&&ed.rule)?`<label style="display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:12px;min-height:44px"><input type="checkbox" id="vi" ${(ed?ed.imp:U.imp)?'checked':''} style="width:20px;height:20px"><span class="ms" style="font-size:18px;color:var(--warn)">bolt</span> Foi um imprevisto</label>`:''}
 ${ed&&ed.rule?(ed.var?`<p class="lbl" style="margin:0 0 10px">O valor muda todos os meses. Escreve o valor real deste mês; nos meses seguintes aparece uma estimativa pela média dos últimos 3.</p>`:`<div class="seg">${[[1,'Só este mês'],[0,'Este e os seguintes']].map(x=>`<button class="${(U.only?1:0)===x[0]?'on':''}" data-a="only" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`):''}
 <button class="btn p" data-a="${ed?'saveEdit':'add'}"><span class="ms">${ed?'check':'add'}</span>${ed?'Guardar alterações':'Adicionar'}</button>
+${ed&&ed.rule&&new Date(dd+'T00:00')>TODAY?((ed.pd||{})[ek]?`<button class="btn g" data-a="payd" data-v="0"><span class="ms">undo</span>Afinal ainda não ${ed.t==='r'?'recebi':'paguei'}</button>`:`<button class="btn g" data-a="payd" data-v="1" style="color:var(--ok)"><span class="ms">task_alt</span>Já ${ed.t==='r'?'recebi':'paguei'}</button>`):''}
 ${ed&&ed.rule?`<button class="btn g" data-a="skip"><span class="ms">event_busy</span>Este mês não acontece</button>`:''}
 ${ed?`<button class="btn g" data-a="del" style="color:var(--bad)"><span class="ms">delete</span>${ed.rule?'Deixar de repetir a partir deste mês':'Apagar'}</button>`:''}</div>
 <div class="card"><div style="display:flex;justify-content:space-between;font-weight:500"><span>Movimentos do mês</span><span class="amt">${eur(t.real)}</span></div><div class="lbl" style="font-size:12px">Gastos ${eur(t.G)} · acertos −${eur(t.Ac)} · toca para editar</div>${list||'<p class="lbl">Ainda não há movimentos neste mês.</p>'}</div>`}
@@ -414,10 +415,11 @@ dupKeep(){U.dupw=null;R()},
 edit(b){U.edit=b.dataset.id;U.editYm=b.dataset.d||ym();U.only=true;R();$('form').scrollIntoView({behavior:'smooth',block:'start'})},
 cancel(){U.edit=null;R()},
 saveEdit(){const f=readForm();if(!f)return;
-if(U.edit[0]==='r'){const r=st.rules.find(x=>'r'+x.id===U.edit),ek=U.editYm||ym();if(r){r.pd=r.pd||{};r.pd[ek]=true}if(r&&(r.var||U.only)){r.ov=r.ov||{};r.ov[ek]=f.v;if(r.var){r.n=f.n||r.n;r.d=+f.date.slice(8)}}else if(r){const k=ek;if(k>r.from&&r.v!==f.v){st.rules.push({...r,id:nid(),v:f.v,n:f.n||r.n,d:+f.date.slice(8),from:k});r.until=prevYm(k)}else{r.v=f.v;r.n=f.n||r.n;r.d=+f.date.slice(8)}}}
+if(U.edit[0]==='r'){const r=st.rules.find(x=>'r'+x.id===U.edit),ek=U.editYm||ym();if(r&&(r.var||U.only)){r.ov=r.ov||{};r.ov[ek]=f.v;if(r.var){r.n=f.n||r.n;r.d=+f.date.slice(8)}}else if(r){const k=ek;if(k>r.from&&r.v!==f.v){st.rules.push({...r,id:nid(),v:f.v,n:f.n||r.n,d:+f.date.slice(8),from:k});r.until=prevYm(k)}else{r.v=f.v;r.n=f.n||r.n;r.d=+f.date.slice(8)}}}
 else{const e=findItem(U.edit);if(e){e.v=f.v;e.n=f.n||e.n;e.date=f.date;if($('vi')&&$('vi').checked)e.imp=true;else delete e.imp}}
 U.edit=null;save();R()},
 only(b){U.only=b.dataset.v==='1';document.querySelectorAll('[data-a=only]').forEach(x=>x.classList.toggle('on',x.dataset.v===b.dataset.v))},
+payd(b){const r=st.rules.find(x=>'r'+x.id===U.edit),k=U.editYm||ym();if(r){r.pd=r.pd||{};if(b.dataset.v==='1')r.pd[k]=true;else delete r.pd[k]}U.edit=null;save();R()},
 skip(){const r=st.rules.find(x=>'r'+x.id===U.edit),k=U.editYm||ym();if(r){r.sk=r.sk||{};r.sk[k]=true;if(r.ov&&r.ov[k]<=0.01)delete r.ov[k];if(r.pd)delete r.pd[k]}U.edit=null;save();R()},
 unskip(b){const r=st.rules.find(x=>String(x.id)===b.dataset.id);if(r&&r.sk)delete r.sk[b.dataset.d];save();R()},
 del(){if(U.edit[0]==='r'){const r=st.rules.find(x=>'r'+x.id===U.edit);if(r){const k=U.editYm||ym();if(k<=r.from)st.rules=st.rules.filter(x=>x!==r);else r.until=prevYm(k)}}
@@ -439,7 +441,9 @@ const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').re
 function usual(name){const k=norm(name);if(k.length<3)return null;const cnt={};
 st.E.forEach(e=>{if(e.t!=='g')return;const n=norm(e.n);if(n&&(n===k||(k.length>=4&&n.length>=4&&(n.startsWith(k)||k.startsWith(n)))))cnt[e.c]=(cnt[e.c]||0)+1});
 const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];return top?top[0]:null}
-function migrate(d){if(!d||d.mv>=3)return false;
+function migrate(d){if(!d||d.mv>=4)return false;migrate3(d);
+(d.rules||[]).forEach(r=>{for(const k in r.pd||{}){const[y,m]=k.split('-').map(Number);if(new Date(y,m-1,Math.min(r.d,dimOf(y,m-1)))>TODAY)delete r.pd[k]}});d.mv=4;return true}
+function migrate3(d){if(d.mv>=3)return false;
 if(d.mv===2){const X=[[2044,'2026-11-30','MB Way Mafalda',30],[2047,'2026-12-07','Xiaomi Store',65.99]];d.E=(d.E||[]).filter(e=>!X.some(x=>e.id===x[0]&&e.date===x[1]&&e.n===x[2]&&e.v===x[3]));d.mv=3;return true}
 const f=x=>x.t==='r'||/^empr[eé]stimo/i.test(x.n||'');(d.E||[]).forEach(e=>{if(f(e))e.nx=true});(d.rules||[]).forEach(r=>{if(f(r))r.nx=true});d.mv=3;return true}
 function prevYm(k){let[y,m]=k.split('-').map(Number);m--;if(m<1){m=12;y--}return `${y}-${p2(m)}`}
